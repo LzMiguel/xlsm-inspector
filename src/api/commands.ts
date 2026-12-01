@@ -1,5 +1,5 @@
 import { invoke } from '@tauri-apps/api/core'
-import { open } from '@tauri-apps/plugin-dialog'
+import { open, save } from '@tauri-apps/plugin-dialog'
 import { revealItemInDir } from '@tauri-apps/plugin-opener'
 
 import type {
@@ -156,6 +156,18 @@ export const previewTemplate = (template: OutputTemplate) =>
 export async function pickFolder(defaultPath?: string): Promise<string | null> {
   const r = await open({ multiple: false, directory: true, defaultPath })
   return typeof r === 'string' ? r : null
+}
+
+/** Janela "Salvar como" do sistema; `null` se cancelada. */
+export function pickSavePath(
+  fileName: string,
+  ext: string,
+  dir?: string,
+): Promise<string | null> {
+  return save({
+    defaultPath: dir ? `${dir.replace(/[\\/]$/, '')}\\${fileName}` : fileName,
+    filters: [{ name: ext.toUpperCase(), extensions: [ext] }],
+  })
 }
 
 export const revealInFolder = (path: string) => revealItemInDir(path)

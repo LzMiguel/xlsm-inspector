@@ -6,11 +6,12 @@ import {
   Stethoscope,
   Table2,
 } from 'lucide-react'
-import { useEffect } from 'react'
+import { useEffect, type UIEvent, type WheelEvent } from 'react'
 
 import { useWorkbookStore, type PreviewTab } from '../store/workbookStore'
 import type { SheetCells } from '../types/models'
 import { CellTable } from './CellTable'
+import { compactOnScroll, isAtTop } from './compactOnScroll'
 import { DiagnosticsView } from './DiagnosticsView'
 import { hiddenTabs } from './marks'
 import { PowerQueryView } from './PowerQueryView'
@@ -48,12 +49,25 @@ export function Preview() {
   useEffect(() => {
     if (gone) setTab('summary')
   }, [gone, setTab])
+  const setCompact = useWorkbookStore((s) => s.setCompact)
+  // Guia nova começa no topo, sem evento de rolagem: reabre os cards.
+  useEffect(() => setCompact(false), [tab, setCompact])
+  const onScroll = (e: UIEvent) => {
+    const next = compactOnScroll(e.target as HTMLElement)
+    if (next !== null) setCompact(next)
+  }
+  const onWheel = (e: WheelEvent) => {
+    if (e.deltaY < 0 && isAtTop(e.target as HTMLElement, e.currentTarget))
+      setCompact(false)
+  }
   const needsRead =
     !result && (tab === 'cells' || tab === 'vba' || tab === 'search')
 
   return (
     <section
       aria-label="Pré-visualização"
+      onScrollCapture={onScroll}
+      onWheelCapture={onWheel}
       className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-md border border-border bg-surface"
     >
       <Tabs

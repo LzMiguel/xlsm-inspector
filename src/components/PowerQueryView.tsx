@@ -9,6 +9,8 @@ import { visible } from './marks'
 import { Button } from './ui/Button'
 import { EmptyState } from './ui/EmptyState'
 import type { CodeToken } from './vbaHighlighter'
+import { cn } from './ui/cn'
+import { WrapToggle } from './WrapToggle'
 
 function Code({ code }: { code: string }) {
   const [highlighted, setHighlighted] = useState<{
@@ -16,6 +18,8 @@ function Code({ code }: { code: string }) {
     lines: CodeToken[][]
   } | null>(null)
   const tokens = highlighted?.code === code ? highlighted.lines : null
+  const wrap = useWorkbookStore((s) => s.wrap)
+  const space = wrap ? 'whitespace-pre-wrap wrap-anywhere' : 'whitespace-pre'
 
   useEffect(() => {
     let cancelled = false
@@ -31,12 +35,14 @@ function Code({ code }: { code: string }) {
   }, [code])
 
   return (
-    <pre className="overflow-auto bg-code-bg p-3 font-mono text-xs">
+    <pre
+      className={cn('overflow-auto bg-code-bg p-3 font-mono text-xs', space)}
+    >
       {tokens
         ? tokens.map((line, i) => (
             <div
               key={i}
-              className="whitespace-pre"
+              className={space}
             >
               {line.length === 0
                 ? '\u200b'
@@ -63,8 +69,10 @@ function Query({ q }: { q: PowerQueryItem }) {
   useEffect(() => {
     return () => {
       if (timerRef.current !== undefined) clearTimeout(timerRef.current)
+      const { viewedQuery, setViewedQuery } = useWorkbookStore.getState()
+      if (viewedQuery === q.name) setViewedQuery(null)
     }
-  }, [])
+  }, [q.name])
 
   async function copy() {
     try {
@@ -80,14 +88,21 @@ function Query({ q }: { q: PowerQueryItem }) {
   return (
     <details
       className="rounded-md border border-border bg-surface-muted"
-      onToggle={(e) => setOpen(e.currentTarget.open)}
+      onToggle={(e) => {
+        const now = e.currentTarget.open
+        setOpen(now)
+        const { viewedQuery, setViewedQuery } = useWorkbookStore.getState()
+        if (now) setViewedQuery(q.name)
+        else if (viewedQuery === q.name) setViewedQuery(null)
+      }}
     >
       <summary className="cursor-pointer px-3 py-2 text-sm font-medium">
         {q.name}
       </summary>
       {open && (
         <div className="border-t border-border">
-          <div className="flex justify-end px-3 py-2">
+          <div className="flex justify-end gap-2 px-3 py-2">
+            <WrapToggle />
             <Button
               size="sm"
               icon={copied ? Check : Copy}

@@ -44,6 +44,9 @@ interface WorkbookState {
 
   tab: PreviewTab
   selectedComponent: string | null
+  /** Aba exibida na guia Células e consulta aberta no Power Query ("só o que está na tela"). */
+  viewedSheet: string | null
+  viewedQuery: string | null
   diagnostics: Diagnostics | null
   powerQuery: PowerQuery | null
   focus: CellFocus | null
@@ -51,9 +54,14 @@ interface WorkbookState {
   vbaJumpSeq: number
   scope: ExtractScope
   fromCache: boolean
+  /** Cards do topo reduzidos a uma faixa (conteúdo rolado). */
+  compact: boolean
+  wrap: boolean
   recent: RecentFile[]
   recentStatus: Record<string, PathStatus>
 
+  setCompact: (compact: boolean) => void
+  toggleWrap: () => void
   setRecent: (list: RecentFile[]) => void
   setRecentStatus: (status: Record<string, PathStatus>) => void
   loadCached: (c: CachedExtraction) => void
@@ -74,6 +82,8 @@ interface WorkbookState {
   goToCell: (focus: CellFocus) => void
   setScope: (scope: ExtractScope) => void
   selectComponent: (name: string) => void
+  setViewedSheet: (name: string | null) => void
+  setViewedQuery: (name: string | null) => void
   goToVba: (name: string, line: number) => void
   reset: () => void
 }
@@ -90,12 +100,15 @@ const initial = {
   error: null,
   tab: 'summary' as PreviewTab,
   selectedComponent: null,
+  viewedSheet: null,
+  viewedQuery: null,
   diagnostics: null,
   powerQuery: null,
   focus: null,
   vbaLine: null as number | null,
   vbaJumpSeq: 0,
   fromCache: false,
+  compact: false,
 }
 
 const pickComponent = (vba: VbaComponent[], current: string | null) =>
@@ -106,6 +119,11 @@ export const useWorkbookStore = create<WorkbookState>((set, get) => ({
   recent: [],
   recentStatus: {},
   scope: { kind: 'full' },
+  wrap: false,
+
+  setCompact: (compact) => set({ compact }),
+
+  toggleWrap: () => set((s) => ({ wrap: !s.wrap })),
 
   setRecent: (recent) => set({ recent }),
 
@@ -167,6 +185,7 @@ export const useWorkbookStore = create<WorkbookState>((set, get) => ({
   startExtracting: () =>
     set({
       status: 'extracting',
+      compact: false,
       progress: null,
       result: null,
       error: null,
@@ -209,6 +228,10 @@ export const useWorkbookStore = create<WorkbookState>((set, get) => ({
 
   selectComponent: (selectedComponent) =>
     set({ selectedComponent, vbaLine: null }),
+
+  setViewedSheet: (viewedSheet) => set({ viewedSheet }),
+
+  setViewedQuery: (viewedQuery) => set({ viewedQuery }),
 
   goToVba: (selectedComponent, vbaLine) =>
     set((s) => ({

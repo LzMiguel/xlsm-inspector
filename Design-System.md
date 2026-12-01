@@ -166,6 +166,7 @@ Escala base de **4px**.
 
 - Mostra ícone, nome, tamanho, nº de abas e badge "VBA" (se houver).
 - "Início" (`ghost`) volta à tela inicial; "Trocar arquivo" (`secondary`) abre o seletor.
+- Ao rolar o conteúdo da pré-visualização, o `FileCard` some e o `ExtractPanel` vira uma faixa fina: nome do arquivo, "Ler arquivo"/"Ler de novo" e botão (`ChevronDown`) para reabrir. Voltar ao topo, rolar a roda para cima estando no topo ou trocar de guia também reabre. A transição é de 300ms (sem animação com "reduzir movimento"). Alertas e progresso continuam visíveis.
 
 ### SheetList
 
@@ -185,8 +186,9 @@ Escala base de **4px**.
 
 ### ExportPanel (diálogo Exportar)
 
-- Na barra lateral há só o botão "Exportar…" (`Ctrl+E`), que abre um `Dialog`. As opções ficam no diálogo: `ScopeSelector`, `Select` "Modelo do texto (Markdown)" (só para aquela exportação), um `Checkbox` por arquivo (com o campo de nome e a extensão) e, no arquivo único para IA, "Dividir em partes de N tokens" (`Input` numérico) e a estimativa de tokens em `text-xs` `--text-muted`, sempre rotulada "estimativa".
-- Rodapé do diálogo: "Cancelar" (`ghost`) e "Exportar" (`primary`, com `loading`). Conflito de nome e erros aparecem como `Alert` dentro do diálogo; o resultado vira `Toast` "Abrir pasta" depois que o diálogo fecha.
+- Na barra lateral há só o botão "Exportar…" (`Ctrl+E`), que abre um `Dialog` `wide`.
+- De cima para baixo: `Checkbox` "Exportar só o que está na tela" (só quando há item na tela; trava o resto das marcas); grade de duas colunas com Planilhas, VBA, Consultas e Conexões (cabeçalho marcável, lista com rolagem); diagnóstico; "Formato" (rádios Compilado/Separado); "Dividir em partes" e estimativa de tokens (só no Compilado, sempre rotulada "estimativa"); `ScopeSelector`; modelo do texto.
+- Rodapé: "Cancelar" (`ghost`), "Exportar JSON" (`secondary`, `sm`) e "Exportar" (`primary`, com `loading`). O nome do arquivo é escolhido na janela "Salvar como". Erros aparecem como `Alert` no diálogo; o resultado vira `Toast` "Abrir pasta".
 
 ### Recentes e cache
 
@@ -200,19 +202,20 @@ Escala base de **4px**.
 
 - Grade de cartões (`--surface-muted`, `radius-md`) com a contagem em `text-lg` e o rótulo em `text-xs`; contagem em `--danger` quando há erros ou referências externas.
 - Abaixo, uma seção por categoria (`text-sm` semibold) com lista em linhas divididas por `--border`. Células são botões `--accent` sublinhados (`Aba!A1`) que abrem a aba Células. "muito oculta" usa `Badge` `warning`. Ícone da aba: `Stethoscope`.
+- Cada seção é um `<details>` que abre e fecha pelo título; começam abertas.
 
 ### Power Query (`PowerQueryView`)
 
 - Aba **Power Query** (ícone `Database`), entre Diagnóstico e Busca. Enquanto lê: "Lendo Power Query…" em `text-sm` `--text-muted`.
 - Seção "Consultas (N)": um `<details>` por consulta (`--surface-muted`, borda `--border`, `radius-md`); o título é o nome e, aberto, mostra o código M em `font-mono text-xs` com rolagem.
 - Seção "Conexões (N)": cartão por conexão com o nome em `text-sm` medium, a descrição em `text-xs text-muted` e a string de conexão em `font-mono text-xs` com quebra (`break-all`). Só exibe; nunca testa a conexão.
-- Aberta, a consulta mostra o código M com destaque (Shiki, `powerquery`) e o botão "Copiar". Erro de leitura aparece dentro da aba, com "Tentar de novo". Sem consultas nem conexões: `EmptyState` "Sem Power Query". No diálogo Exportar, "Power Query (Markdown)" é uma linha como as outras (checkbox + nome editável) e é omitido na gravação se o arquivo não tiver nada.
+- Aberta, a consulta mostra o código M com destaque (Shiki, `powerquery`) e o botão "Copiar". Erro de leitura aparece dentro da aba, com "Tentar de novo". Sem consultas nem conexões: `EmptyState` "Sem Power Query".
+- Ao lado de "Copiar", o mesmo "Quebrar linhas" do `CodeViewer`.
 
 ### Pré-visualização antes da leitura
 
 - A pré-visualização aparece assim que o arquivo abre. As guias Células, VBA e Busca mostram `EmptyState` "Nada lido ainda" até o "Ler arquivo"; Diagnóstico e Power Query funcionam sem ler.
 - As opções do VBA ("Remover linhas em branco", "Ocultar linhas Attribute VB\_") aparecem na seção VBA da barra lateral enquanto a guia VBA está aberta; também estão em Configurações → Geral.
-- O diálogo Exportar termina com uma linha `text-xs` `--text-muted` com os nomes finais dos arquivos marcados.
 
 ### ScopeSelector
 
@@ -242,6 +245,7 @@ Escala base de **4px**.
 - Fonte mono `text-sm`, números de linha em `--text-subtle`.
 - Destaque de sintaxe com os tokens da seção 1 (Shiki ou Prism com gramática VBA).
 - Botão "Copiar" no canto superior direito.
+- Botão "Quebrar linhas" (`WrapText`, `aria-pressed`, ativo em `--accent`) ao lado de "Copiar"; desligado por padrão. Vale para VBA e Power Query.
 
 ### ComponentList (VBA)
 

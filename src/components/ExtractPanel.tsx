@@ -1,5 +1,10 @@
 import { useMemo } from 'react'
-import { RefreshCw, Table2 } from 'lucide-react'
+import {
+  ChevronDown,
+  FileSpreadsheet,
+  RefreshCw,
+  Table2,
+} from 'lucide-react'
 
 import { openWorkbook, runExtraction } from '../store/workbookActions'
 import { useWorkbookStore } from '../store/workbookStore'
@@ -9,6 +14,7 @@ import { Alert } from './ui/Alert'
 import { Button } from './ui/Button'
 import { ScopeSelector } from './ScopeSelector'
 import { ProgressBar } from './ui/ProgressBar'
+import { cn } from './ui/cn'
 
 function progressLabel(p: Progress | null): string {
   if (!p) return 'Iniciando…'
@@ -32,6 +38,9 @@ export function ExtractPanel() {
   const scope = useWorkbookStore((s) => s.scope)
   const setScope = useWorkbookStore((s) => s.setScope)
   const extracting = status === 'extracting'
+  const compact = useWorkbookStore((s) => s.compact)
+  const setCompact = useWorkbookStore((s) => s.setCompact)
+  const fileName = useWorkbookStore((s) => s.summary?.file_name)
 
   const cellCount = useMemo(
     () =>
@@ -44,9 +53,29 @@ export function ExtractPanel() {
     : []
 
   return (
-    <section className="flex shrink-0 flex-col gap-4 rounded-md border border-border bg-surface p-4">
+    <section
+      className={cn(
+        'flex shrink-0 flex-col gap-4 rounded-md border border-border bg-surface px-4',
+        'transition-[padding] duration-300 ease-out motion-reduce:transition-none',
+        compact ? 'py-2' : 'py-4',
+      )}
+    >
       <div className="flex flex-wrap items-center gap-4">
+        {compact && (
+          <>
+            <FileSpreadsheet
+              size={16}
+              strokeWidth={1.75}
+              className="shrink-0 text-primary"
+              aria-hidden
+            />
+            <p className="min-w-0 flex-1 truncate text-sm font-medium">
+              {fileName}
+            </p>
+          </>
+        )}
         <Button
+          size={compact ? 'sm' : 'md'}
           variant={result ? 'secondary' : 'primary'}
           icon={Table2}
           loading={extracting}
@@ -55,12 +84,14 @@ export function ExtractPanel() {
         >
           {result ? 'Ler de novo' : 'Ler arquivo'}
         </Button>
-        <ScopeSelector
-          value={scope}
-          onChange={setScope}
-          disabled={extracting}
-        />
-        {result && !extracting && (
+        {!compact && (
+          <ScopeSelector
+            value={scope}
+            onChange={setScope}
+            disabled={extracting}
+          />
+        )}
+        {!compact && result && !extracting && (
           <p className="text-sm text-muted">
             {cellCount.toLocaleString('pt-BR')} células em{' '}
             {result.sheets.length} {result.sheets.length === 1 ? 'planilha' : 'planilhas'}{' '}
@@ -71,6 +102,16 @@ export function ExtractPanel() {
           <p className="text-sm text-warning">
             Marque ao menos uma planilha ou módulo.
           </p>
+        )}
+        {compact && (
+          <Button
+            variant="ghost"
+            size="sm"
+            icon={ChevronDown}
+            aria-label="Mostrar os detalhes do arquivo"
+            title="Mostrar os detalhes do arquivo"
+            onClick={() => setCompact(false)}
+          />
         )}
       </div>
 

@@ -92,13 +92,15 @@ O projeto nasceu como a substituição de dois scripts Python (`openpyxl` + `ole
 
 ### RF06 — Exportação
 
-- O botão **Exportar…** (ou `Ctrl+E`) abre um diálogo com as opções da exportação; o botão **Exportar** do diálogo pede a pasta de saída e grava os arquivos.
-- Opções no diálogo: escopo de linhas (RF11), modelo do Markdown (RF10, só para aquela exportação), quais arquivos gerar e o nome de cada um (RF09), arquivo único para IA (RF19).
+- O botão **Exportar…** (ou `Ctrl+E`) abre um diálogo. Ele copia as marcações da barra lateral; mudanças no diálogo não voltam para ela.
+- **Exportar** gera Markdown; **Exportar JSON** é independente e contém só as células das planilhas marcadas. Os dois abrem a janela "Salvar como" do sistema, com o nome sugerido (`{arquivo}` + o que foi exportado); renomear é só nessa janela.
+- Formato **Compilado** (padrão): um Markdown único para IA; dividido em partes, sai em `.zip`. **Separado**: um `.zip` com um arquivo por tipo.
+- Opções: diagnóstico do arquivo inteiro (desmarcado por padrão), exportar só a planilha, módulo ou consulta que está na tela, escopo de linhas (RF11) e modelo do Markdown (RF10, só para aquela exportação).
 - Arquivos que podem ser gerados:
   - Planilhas: `{arquivo}_celulas.json`, `{arquivo}_celulas.md`, `{arquivo}_codigo_vba.md`, `{arquivo}_power_query.md`.
   - Word: `documento.md`. PowerPoint: `apresentacao.md`. PDF: `pdf.md`. Documentos com macro também geram `{arquivo}_codigo_vba.md`.
   - Qualquer tipo: arquivo único para IA (`{arquivo}_contexto_ia.md`, ou `{arquivo}_contexto_ia_parte_N.md`).
-- O motor de exportação também aceita escolher módulos VBA, consultas e conexões por nome, incluir o diagnóstico do arquivo inteiro (`{arquivo}_diagnostico.md`, ou seção do arquivo único; desligado por padrão) e juntar tudo em `{arquivo}_exportacao.zip`. O diálogo ainda não oferece essas opções (`TO-DOs.md`, item 3).
+- Nomes dentro do `.zip` seguem as Configurações; o diagnóstico separado é `{arquivo}_diagnostico.md` e o pacote, `{arquivo}_exportacao.zip`.
 - Botão para abrir a pasta de saída após exportar.
 
 ### RF07 — Avisos
@@ -115,9 +117,9 @@ O projeto nasceu como a substituição de dois scripts Python (`openpyxl` + `ole
 
 ### RF09 — Nome dos arquivos
 
-- Padrão de nome por arquivo gerado (`json`, `md` das células, `md` do VBA, arquivo único para IA, diagnóstico, pacote `.zip` e, conforme as fases, Power Query, documento, apresentação e PDF), com `{arquivo}` (arquivo de entrada, sem extensão) e `{data}` (AAAA-MM-DD). Extensão fixa. Configurável em Configurações → Saída e ajustável a cada exportação no diálogo Exportar.
+- Padrão de nome por arquivo gerado (`json`, `md` das células, `md` do VBA, arquivo único para IA, diagnóstico, pacote `.zip` e, conforme as fases, Power Query, documento, apresentação e PDF), com `{arquivo}` (arquivo de entrada, sem extensão) e `{data}` (AAAA-MM-DD). Extensão fixa. Configurável em Configurações → Saída; a cada exportação, o nome final é escolhido na janela "Salvar como".
 - Validação (Windows): vazio, `< > : " / \ | ? *`, controle, terminar em ponto, nomes reservados (`CON`, `NUL`, `COM1`…), mais de 100 caracteres, dois arquivos com o mesmo nome. Falha antes de extrair.
-- Se o arquivo já existir na pasta, o app pergunta: sobrescrever, adicionar sufixo (`_2`, `_3`…) ou cancelar.
+- Se o arquivo já existir, a janela "Salvar como" pede a confirmação da substituição.
 
 ### RF10 — Modelos de saída
 
@@ -153,6 +155,8 @@ O projeto nasceu como a substituição de dois scripts Python (`openpyxl` + `ole
 - O resultado entra no cache (RF12), na exportação `{arquivo}_power_query.md` (omitido se vazio) e no arquivo único para IA (RF19).
 
 ### RF14 — Diagnóstico
+
+- As listas abrem e fecham pelo título (abertas por padrão).
 
 - Aba **Diagnóstico** (ao lado de Células e VBA): cartões de contagem e listas de erros de fórmula (`#REF!`, `#DIV/0!`…), fórmulas com referência a outro arquivo, abas ocultas (e "muito ocultas"), nomes definidos, tabelas e tabelas dinâmicas.
 - Clicar numa célula da lista abre a aba Células nela (ou na tabela que a contém).
@@ -194,7 +198,7 @@ O projeto nasceu como a substituição de dois scripts Python (`openpyxl` + `ole
 
 ### RF19 — Saída otimizada para IA
 
-- Opção "Arquivo único para IA": um só `.md` com resumo, conteúdo (células, documento, slides ou páginas), VBA e Power Query, usando o modelo escolhido.
+- Formato "Compilado" do diálogo (arquivo único para IA): um só `.md` com resumo, conteúdo (células, documento, slides ou páginas), VBA e Power Query, usando o modelo escolhido.
 - Estimativa de tokens (≈ caracteres ÷ 4), sempre rotulada como estimativa, mostrada no diálogo Exportar.
 - Opção "Dividir em partes de N tokens": corta só entre seções (aba, tabela, componente VBA, slide, página), nunca no meio de um bloco de código ou de uma linha de tabela. A junção das partes reproduz o arquivo único. Uma seção maior que N fica sozinha na parte e passa do limite.
 

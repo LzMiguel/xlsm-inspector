@@ -59,7 +59,8 @@ xlsm-inspector/
 │   │   ├── CellTable.tsx, TableView.tsx
 │   │   ├── VbaViewer.tsx, ComponentList.tsx (seção VBA da sidebar), PowerQueryList.tsx, marks.ts
 │   │   ├── DiagnosticsView.tsx, PowerQueryView.tsx, SearchView.tsx (+ searchAll.ts)
-│   │   ├── ExportPanel.tsx      # diálogo Exportar
+│   │   ├── WrapToggle.tsx (quebra de linha no código), compactOnScroll.ts (cards do topo)
+│   │   ├── ExportPanel.tsx      # diálogo Exportar (+ exportPlan.ts: o que gravar e com que nome)
 │   │   ├── SettingsDialog.tsx, OutputSettings.tsx, TemplateSettings.tsx
 │   │   └── ErrorAlert.tsx, ThemeToggle.tsx
 │   ├── hooks/                   # useFileDrop, useHotkey, useTheme

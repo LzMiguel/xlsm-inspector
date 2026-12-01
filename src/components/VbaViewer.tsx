@@ -9,7 +9,9 @@ import { Badge } from './ui/Badge'
 import { Button } from './ui/Button'
 import { EmptyState } from './ui/EmptyState'
 import type { CodeToken } from './vbaHighlighter'
+import { cn } from './ui/cn'
 import { KIND_LABEL } from './vbaKinds'
+import { WrapToggle } from './WrapToggle'
 
 const LINE_HEIGHT = 20
 const EMPTY_VBA: VbaComponent[] = []
@@ -25,6 +27,7 @@ function CodeViewer({ component }: { component: VbaComponent }) {
   )
   const scrollRef = useRef<HTMLDivElement>(null)
 
+  const wrap = useWorkbookStore((s) => s.wrap)
   const plain = useMemo(() => component.code.split('\n'), [component.code])
   const tokens = highlighted?.code === component.code ? highlighted.lines : null
   const count = tokens?.length ?? plain.length
@@ -86,9 +89,9 @@ function CodeViewer({ component }: { component: VbaComponent }) {
         <span className="text-sm text-muted">
           {component.line_count} linhas
         </span>
+        <WrapToggle className="ml-auto" />
         <Button
           size="sm"
-          className="ml-auto"
           icon={copied ? Check : Copy}
           onClick={copy}
           aria-label="Copiar código"
@@ -105,16 +108,22 @@ function CodeViewer({ component }: { component: VbaComponent }) {
       >
         <div
           style={{ height: virtualizer.getTotalSize() }}
-          className="relative w-max min-w-full"
+          className={cn('relative', wrap ? 'w-full' : 'w-max min-w-full')}
         >
           {virtualizer.getVirtualItems().map((item) => (
             <div
               key={item.key}
+              data-index={item.index}
+              ref={wrap ? virtualizer.measureElement : undefined}
               style={{
                 transform: `translateY(${item.start}px)`,
-                height: LINE_HEIGHT,
+                height: wrap ? undefined : LINE_HEIGHT,
+                minHeight: LINE_HEIGHT,
               }}
-              className="absolute top-0 left-0 flex min-w-full whitespace-pre"
+              className={cn(
+                'absolute top-0 left-0 flex min-w-full',
+                wrap ? 'w-full whitespace-pre-wrap' : 'whitespace-pre',
+              )}
             >
               <span
                 aria-hidden
@@ -123,7 +132,7 @@ function CodeViewer({ component }: { component: VbaComponent }) {
               >
                 {item.index + 1}
               </span>
-              <span>
+              <span className={cn(wrap && 'min-w-0 flex-1 wrap-anywhere')}>
                 {tokens
                   ? tokens[item.index].map((t, i) => (
                       <span
@@ -149,6 +158,7 @@ export function VbaViewer() {
   const vba = visible(all, hidden)
   const selected = useWorkbookStore((s) => s.selectedComponent)
   const component = vba.find((c) => c.name === selected) ?? vba[0]
+  const wrap = useWorkbookStore((s) => s.wrap)
 
   if (!component) {
     return (
@@ -161,7 +171,8 @@ export function VbaViewer() {
   }
   return (
     <CodeViewer
-      key={component.name}
+      // Remonta ao alternar a quebra: descarta as alturas já medidas.
+      key={`${component.name}:${wrap}`}
       component={component}
     />
   )

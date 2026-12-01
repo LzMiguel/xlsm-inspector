@@ -1,4 +1,10 @@
-import { useDeferredValue, useMemo, useRef, useState } from 'react'
+import {
+  useDeferredValue,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react'
 import { Search, Table2 } from 'lucide-react'
 import { useVirtualizer } from '@tanstack/react-virtual'
 
@@ -61,6 +67,10 @@ export function CellTable({ sheets }: { sheets: SheetCells[] }) {
 
   const sheet = sheets.find((s) => s.name === sheetName) ?? sheets[0]
   const table = sheet?.tables.find((t) => t.name === tableName) ?? null
+
+  const setViewedSheet = useWorkbookStore((s) => s.setViewedSheet)
+  const viewed = sheet?.name ?? null
+  useEffect(() => setViewedSheet(viewed), [viewed, setViewedSheet])
 
   useHotkey('f', () => searchRef.current?.focus(), { enabled: !table })
 

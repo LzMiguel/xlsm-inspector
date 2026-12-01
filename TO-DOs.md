@@ -40,7 +40,7 @@ Implementado e validado.
 
 ## 2. Sidebar: visão geral do arquivo
 
-Implementado, **falta validar** (testes e uso). VBA e Power Query continuam sempre lidos (são leves);
+Implementado e validado. VBA e Power Query continuam sempre lidos (são leves);
 as marcas deles valem para visualização e exportação.
 
 - [x] A sidebar mostra tudo o que o arquivo tem, em seções, com caixas de marcação:
@@ -56,30 +56,31 @@ as marcas deles valem para visualização e exportação.
 
 ## 3. Diálogo de exportação
 
-Parte Rust implementada e validada: filtro por nome (`items`), diagnóstico (`targets.diagnostics`)
-e `zip`. A tela ainda não usa essas opções; os itens abaixo continuam abertos.
+Implementado e validado.
 
-- [ ] Seleção do que exportar em um menu próprio, mais claro (seções iguais às da sidebar).
-- [ ] Ao abrir, o diálogo copia as marcações da sidebar.
+- [x] Seleção do que exportar em um menu próprio, mais claro (seções iguais às da sidebar).
+- [x] Ao abrir, o diálogo copia as marcações da sidebar.
       Mudanças feitas no diálogo **não** voltam para a sidebar.
-- [ ] Botão principal "Exportar" (Markdown) e botão menor "Exportar JSON", independente do primeiro.
-- [ ] O JSON contém só as células das planilhas marcadas (estrutura atual inalterada).
-- [ ] Toggle **Compilado** (padrão) ou **Separado**:
+- [x] Botão principal "Exportar" (Markdown) e botão menor "Exportar JSON", independente do primeiro.
+- [x] O JSON contém só as células das planilhas marcadas (estrutura atual inalterada).
+- [x] Toggle **Compilado** (padrão) ou **Separado**:
   - Compilado: um Markdown único para IA com tudo o que está marcado;
   - Separado: um `.zip` com um arquivo por tipo.
-- [ ] Compilado dividido em partes também sai em `.zip`.
-- [ ] Diagnóstico é opcional, **desmarcado** por padrão (hoje não existe em nenhuma exportação: precisa ser criado no Rust).
-- [ ] Opção de exportar só o que está na tela (a planilha ou o módulo VBA exibido).
+- [x] Compilado dividido em partes também sai em `.zip`.
+- [x] Diagnóstico é opcional, **desmarcado** por padrão (hoje não existe em nenhuma exportação: precisa ser criado no Rust).
+- [x] Opção de exportar só o que está na tela (a planilha ou o módulo VBA exibido).
       Vale também para a consulta do Power Query aberta.
-- [ ] Nome sugerido = nome do arquivo + o que foi exportado; renomear apenas na janela "Salvar como" do Windows.
+- [x] Nome sugerido = nome do arquivo + o que foi exportado; renomear apenas na janela "Salvar como" do Windows.
       Remover os campos de nome do diálogo.
-- [ ] Manter os nomes padrão das Configurações e os modelos de exportação.
+- [x] Manter os nomes padrão das Configurações e os modelos de exportação.
 
 ## 4. Visualização
 
-- [ ] Compactar os cards do topo (arquivo e "Ler arquivo") ao rolar o conteúdo.
-- [ ] Opção de quebra de linha nas previews de código (VBA e Power Query).
-- [ ] Colapsar as seções do Diagnóstico.
+Implementado, **falta validar** (testes e uso).
+
+- [x] Compactar os cards do topo (arquivo e "Ler arquivo") ao rolar o conteúdo.
+- [x] Opção de quebra de linha nas previews de código (VBA e Power Query).
+- [x] Colapsar as seções do Diagnóstico.
 
 ## 5. Memória da interface
 

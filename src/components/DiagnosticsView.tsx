@@ -41,12 +41,18 @@ function Section({
 }) {
   if (empty) return null
   return (
-    <section className="flex flex-col gap-1">
-      <h3 className="text-sm font-semibold">{title}</h3>
-      <ul className="flex flex-col divide-y divide-border rounded-md border border-border text-sm">
+    // shortcut: aberto/fechado vive só no DOM; guardar no store no item 5 (memória).
+    <details
+      open
+      className="shrink-0"
+    >
+      <summary className="cursor-pointer text-sm font-semibold focus-visible:outline-2 focus-visible:outline-accent">
+        {title}
+      </summary>
+      <ul className="mt-1 flex flex-col divide-y divide-border rounded-md border border-border text-sm">
         {children}
       </ul>
-    </section>
+    </details>
   )
 }
 

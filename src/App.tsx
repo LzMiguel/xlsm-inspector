@@ -25,6 +25,7 @@ function App() {
   const tab = useWorkbookStore((s) => s.tab)
   const status = useWorkbookStore((s) => s.status)
   const error = useWorkbookStore((s) => s.error)
+  const compact = useWorkbookStore((s) => s.compact)
   const dragging = useFileDrop((path) => {
     const st = useWorkbookStore.getState().status
     if (st !== 'loading' && st !== 'extracting') void openWorkbook(path)
@@ -96,10 +97,18 @@ function App() {
             )}
             {summary ? (
               <>
-                <FileCard
-                  summary={summary}
-                  disabled={busy}
-                />
+                {/* Altura animada pela linha do grid; -mb-4 anula o gap quando fechado. */}
+                <div
+                  inert={compact}
+                  className={`grid shrink-0 transition-[grid-template-rows,margin,opacity] duration-300 ease-out motion-reduce:transition-none ${compact ? '-mb-4 grid-rows-[0fr] opacity-0' : 'grid-rows-[1fr]'}`}
+                >
+                  <div className="min-h-0 overflow-hidden">
+                    <FileCard
+                      summary={summary}
+                      disabled={busy}
+                    />
+                  </div>
+                </div>
                 <ExtractPanel />
                 <Preview />
               </>
