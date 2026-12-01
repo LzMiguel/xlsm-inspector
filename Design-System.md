@@ -229,7 +229,7 @@ Escala base de **4px**.
 
 ### Tabs
 
-- Alterna entre **Células** e **VBA**.
+- Guias **Resumo**, **Células**, **VBA**, **Diagnóstico**, **Power Query** e **Busca**; Células, VBA e Power Query somem com a seção inteira desmarcada.
 - Sublinhado de 2px em `--primary` na aba ativa.
 
 ### DataTable (células)

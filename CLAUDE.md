@@ -9,7 +9,7 @@ Contexto para o Claude (e outros agentes) neste repositório. As regras completa
 - `{arquivo}_celulas.json` (células: valor + fórmula);
 - `{arquivo}_celulas.md` (mesmo conteúdo em Markdown);
 - `{arquivo}_codigo_vba.md` (código VBA por componente);
-- `{arquivo}_contexto_ia.md` (arquivo único para IA, opcionalmente em partes);
+- `{arquivo}_contexto_compilado.md` (arquivo único para IA, opcionalmente em partes);
 - conforme o `GUIDE.md`: Power Query, diagnóstico, Word, PowerPoint e PDF.
 
 Substitui dois scripts Python (`openpyxl` + `oletools`). 100% offline.

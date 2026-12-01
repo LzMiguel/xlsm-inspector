@@ -15,7 +15,7 @@ use crate::excel::{
     cells::extract_with_scope_from_book, diagnostics, power_query, vba, vba::VbaOptions, workbook,
 };
 use crate::model::{
-    ExtractScope, ExtractionResult, PowerQuery, Progress, SheetCells, VbaComponent,
+    Diagnostics, ExtractScope, ExtractionResult, PowerQuery, Progress, SheetCells, VbaComponent,
 };
 
 #[derive(Debug, Clone, Copy, Deserialize)]
@@ -88,6 +88,8 @@ pub struct OutputConfig {
     pub items: ItemFilter,
     /// Grava todos os arquivos dentro de um único `.zip`.
     pub zip: bool,
+    /// Diagnóstico já calculado (vem do cache); sem ele, lê o arquivo.
+    pub diagnostics: Option<Diagnostics>,
 }
 
 fn write(
@@ -353,9 +355,12 @@ pub fn export_outputs(
     let kept_vba = cfg.items.vba(components.unwrap_or_default());
     let components = (!kept_vba.is_empty()).then_some(kept_vba.as_slice());
     let pq = &cfg.items.power_query(pq);
-    // shortcut: o diagnóstico é do arquivo inteiro e relê as células; reaproveitar o cache se pesar
     let diag = if targets.diagnostics {
-        Some(markdown::diagnostics_block(&diagnostics::diagnose(path)?))
+        let d = match &cfg.diagnostics {
+            Some(d) => d.clone(),
+            None => diagnostics::diagnose(path)?,
+        };
+        Some(markdown::diagnostics_block(&d))
     } else {
         None
     };

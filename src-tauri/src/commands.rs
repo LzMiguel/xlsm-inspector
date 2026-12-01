@@ -7,7 +7,7 @@ use std::time::{SystemTime, UNIX_EPOCH};
 use tauri::{AppHandle, Emitter, Manager};
 
 use crate::error::AppError;
-use crate::excel::{diagnostics, power_query, vba, vba::VbaOptions};
+use crate::excel::{power_query, vba, vba::VbaOptions};
 use crate::model::{
     Diagnostics, ExtractScope, ExtractionResult, PowerQuery, Progress, VbaComponent,
 };
@@ -125,15 +125,7 @@ pub async fn extract_workbook(
 #[tauri::command]
 pub async fn diagnose_workbook(app: AppHandle, path: String) -> Result<Diagnostics, AppError> {
     let (cfg, data) = (config_dir(&app)?, data_dir(&app)?);
-    blocking(move || {
-        // extração completa em cache evita reler as células
-        let cached = settings::load(&cfg)
-            .use_cache
-            .then(|| cache::cached_full_sheets(&data, Path::new(&path)))
-            .flatten();
-        diagnostics::diagnose_with(Path::new(&path), cached.as_deref())
-    })
-    .await
+    blocking(move || cache::diagnose(&data, Path::new(&path), settings::load(&cfg).use_cache)).await
 }
 
 /// Consultas M e conexões da planilha. Sem Power Query → listas vazias. Só leitura.
@@ -196,8 +188,13 @@ pub async fn export_outputs(
     blocking(move || {
         let mut emit = emitter(app);
         let (scope, vba_options) = (scope.unwrap_or_default(), vba_options.unwrap_or_default());
-        let cached = settings::load(&conf)
-            .use_cache
+        let use_cache = settings::load(&conf).use_cache;
+        let targets = targets.unwrap_or_default();
+        let diagnostics = targets
+            .diagnostics
+            .then(|| cache::diagnose(&data, Path::new(&path), use_cache))
+            .transpose()?;
+        let cached = use_cache
             .then(|| {
                 cache::cached_result(
                     &data,
@@ -217,11 +214,12 @@ pub async fn export_outputs(
             cached,
             items: items.unwrap_or_default(),
             zip: zip.unwrap_or_default(),
+            diagnostics,
         };
         export::export_outputs(
             Path::new(&path),
             &PathBuf::from(out_dir),
-            targets.unwrap_or_default(),
+            targets,
             sheets.as_deref(),
             &vba_options,
             &cfg,
@@ -291,7 +289,7 @@ pub async fn estimate_bundle(
             &template::today(),
         );
         if diagnostics.unwrap_or_default() {
-            let d = diagnostics::diagnose(Path::new(&path))?;
+            let d = cache::diagnose(&data, Path::new(&path), use_cache)?;
             add_section(&mut units, &markdown::diagnostics_block(&d), &template);
         }
         Ok(estimate_units(&units, split_tokens))

@@ -277,6 +277,18 @@ export const useWorkbookStore = create<WorkbookState>()(
     {
       // Só preferências da interface; nada do conteúdo do arquivo vai para o disco.
       name: 'ui-memory',
+      version: 1,
+      // sem `migrate` o zustand descarta o que foi salvo antes da versão 1
+      migrate: (saved) => saved,
+      // campo novo em `exportPrefs` precisa do padrão, e o merge raso o apagaria
+      merge: (saved, current) => {
+        const s = (saved ?? {}) as Partial<WorkbookState>
+        return {
+          ...current,
+          ...s,
+          exportPrefs: { ...current.exportPrefs, ...s.exportPrefs },
+        }
+      },
       partialize: (s) => ({
         tab: s.tab,
         wrap: s.wrap,

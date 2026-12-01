@@ -9,13 +9,15 @@ Referências: `PRD.md` (o quê), `Architecture.md` (como), `Design-System.md` (v
 1. **Configurações vivem no Rust** (`settings.json` em `app_config_dir`, via `get_settings`/`save_settings`), porque `export_outputs` roda no Rust e precisa delas. Esquema com `#[serde(default)]` e campo `version`. Sem plugin `fs` novo: só `std::fs`.
 2. **Módulo `store/` sem Tauri** (recebe o diretório por parâmetro). Só `commands.rs` resolve caminhos com `app.path()`. Mantém a regra "`excel/` e `output/` não importam Tauri".
 3. **Template padrão = formato do PRD §8, byte a byte.** Os testes de paridade continuam valendo. O JSON **nunca** é personalizável (`formula`/`valor` e a estrutura `{Aba:{A1:...}}` são fixos).
-4. **O cache guarda o `ExtractionResult`**, não a saída. Chave = caminho + (tamanho, mtime) + opções (abas, escopo, VBA). Mudou o formato do resultado? Suba `CACHE_VERSION`.
-5. **Amostra reduz saída, IPC e renderização, não o parsing**: o calamine ainda lê o arquivo todo. É um teto conhecido.
+4. **O cache guarda o `ExtractionResult` e o diagnóstico**, não a saída. Chave = caminho + (tamanho, mtime) + opções (abas, escopo, VBA); menos abas ou escopo parcial são recortados de uma leitura completa. Mudou o formato do resultado? Suba `CACHE_VERSION`.
+5. **Amostra reduz saída, IPC e renderização, não o parsing**: o calamine ainda lê o arquivo todo. É um teto conhecido; a leitura parcial em fluxo foi avaliada e descartada na v1.1 (abrir já carrega textos e estilos, e as tabelas exigiriam ler o XML à parte).
 6. Toda mudança de comportamento atualiza `PRD.md`, `Architecture.md` e `Design-System.md`. Se algo conflitar com eles, pare e pergunte.
 
 ---
 
-## Fase 1 — Lançamento da v1.0
+## Fase 1 — Lançamento da v1.0 (feito)
+
+> Lançada (commit `b7e1945`). A v1.1 (melhorias do `TO-DOs.md`) veio em seguida; o restante deste guia é a v1.2 em diante.
 
 Escopo da v1.0: leitura de `.xlsx`/`.xlsm` (células, fórmulas, VBA, Power Query, diagnóstico) e exportação. Os complementos de cobertura ficam na Fase 2 **por decisão**; por isso as limitações abaixo precisam estar documentadas.
 
@@ -38,7 +40,7 @@ Escopo da v1.0: leitura de `.xlsx`/`.xlsm` (células, fórmulas, VBA, Power Quer
 
 ---
 
-## Fase 2 — Complementos de Excel (v1.1)
+## Fase 2 — Complementos de Excel (v1.2)
 
 Objetivo: o mapeamento da planilha ser completo **antes** de abrir outros formatos. Ordem de prioridade; a cada item, `model.rs` e `models.ts` mudam juntos e `CACHE_VERSION` sobe.
 
@@ -57,12 +59,12 @@ Objetivo: o mapeamento da planilha ser completo **antes** de abrir outros format
 
 ---
 
-## Fase 3 — Ajustes de UI e UX (v1.1)
+## Fase 3 — Ajustes de UI e UX (v1.2)
 
-1. **Exportação:** redesenhar o diálogo (`ExportPanel`): hoje concentra escopo, modelo, arquivos, nomes, arquivo único e partes. Agrupar por passos e deixar o essencial à vista.
+1. ~~**Exportação:** redesenhar o diálogo (`ExportPanel`).~~ Feito na v1.1 (`TO-DOs.md`, item 3).
 2. **Aproveitar mais o espaço de tela:** o conteúdo está limitado a `max-w-5xl`; permitir largura total nas guias de Células, VBA e Power Query.
 3. **Clicar para destacar o VBA** no editor de código (como o Excel faz): ao selecionar um procedimento no índice, rolar e destacar suas linhas.
-4. **Página de Power Query:** melhorar a lista e a leitura do código M (destaque, copiar consulta, busca).
+4. **Página de Power Query:** busca na lista e no código M (destaque, copiar e quebra de linha já existem).
 5. **Arquivos grandes:** paginação ou cache de renderização para evitar travamentos da UI (junto com a leitura em duas fases da Fase 2).
 6. **Textos e avisos:** padronizar "planilha" (arquivo) x "aba" (dentro do arquivo) em toda a UI e nas mensagens do Rust.
 7. Atualizar `Design-System.md` com os componentes novos.
@@ -131,7 +133,7 @@ Prepara o app para `.docx`, `.pptx` e `.pdf` (Fases 6-8). Hoje tudo parte de "pl
 
 ---
 
-## Fase 9 — Qualidade e release (v1.2)
+## Fase 9 — Qualidade e release (v1.3)
 
 1. Lint, typecheck, `cargo fmt`, `cargo clippy --all-targets -- -D warnings`, `cargo test`.
 2. Desempenho: RNF02 mantido com cache e com amostra; UI responsiva (RNF03), agora também para Word, PowerPoint e PDF.
@@ -157,7 +159,8 @@ Prepara o app para `.docx`, `.pptx` e `.pdf` (Fases 6-8). Hoje tudo parte de "pl
 
 | Req   | Descrição                | Fase | OK  |
 | ----- | ------------------------ | ---- | --- |
-| —     | Lançamento da v1.0       | 1    | [ ] |
+| —     | Lançamento da v1.0       | 1    | [x] |
+| —     | Melhorias da v1.1        | —    | [x] |
 | —     | Complementos de Excel    | 2    | [ ] |
 | —     | Ajustes de UI e UX       | 3    | [ ] |
 | RF21  | Comparar versões         | 4    | [ ] |
@@ -214,4 +217,5 @@ Ao pedir, cite a fase e a etapa deste guia (ex.: "Fase 2, item 1"). O agente seg
 | Fase 6 | `feat: extração de Word`                             |
 | Fase 7 | `feat: extração de PowerPoint`                       |
 | Fase 8 | `feat: extração de PDF`                              |
-| Fase 9 | `chore: release v1.2.0`                              |
+| v1.1   | `chore: release v1.1.0`                              |
+| Fase 9 | `chore: release v1.3.0`                              |

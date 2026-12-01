@@ -33,7 +33,7 @@ Ele substitui dois scripts Python (`openpyxl` + `oletools`) por um único app co
 - 🌗 **Tema claro e escuro.**
 - 🚧 **Planejado:** complementos de Excel (células mescladas, comentários, `.xls`/`.xlsb`), comparar versões e extração de **Word, PowerPoint e PDF** (ver `GUIDE.md`).
 
-### Limitações da v1.0
+### Limitações (v1.1)
 
 - Células mescladas: só o canto superior esquerdo tem valor.
 - Comentários, notas e hiperlinks não são lidos.
@@ -48,7 +48,7 @@ Ele substitui dois scripts Python (`openpyxl` + `oletools`) por um único app co
 | `{arquivo}_celulas.md`     | Mesmo conteúdo em Markdown                                                  |
 | `{arquivo}_codigo_vba.md`  | Código VBA organizado por componente                                        |
 | `{arquivo}_power_query.md` | Consultas Power Query (código M) e conexões; omitido se o arquivo não tiver |
-| `{arquivo}_contexto_ia.md` | Arquivo único para IA (opcional; pode sair em partes `_parte_N`)            |
+| `{arquivo}_contexto_compilado.md` | Arquivo único para IA (opcional; pode sair em partes `_parte_N`)            |
 
 Word, PowerPoint e PDF terão saídas próprias (`documento.md`, `apresentacao.md`, `pdf.md`) quando forem implementados, conforme o `GUIDE.md`.
 

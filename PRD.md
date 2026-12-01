@@ -12,7 +12,7 @@ O **XLSM Inspector** é um aplicativo desktop (Tauri + React) que lê diversos a
 
 A saída é **Markdown**, para leitura humana e para servir de contexto a agentes de IA e **JSON** para as células das planilhas, para automações e scripts.
 
-> **Situação (v1.0):** só o **Excel** (`.xlsx` / `.xlsm`) está implementado: células, VBA, Power Query, diagnóstico, exportação, cache e saída para IA. Word, PowerPoint, PDF e o VBA em `.docm`/`.pptm` estão especificados abaixo (RF15–RF18), mas entram depois dos complementos de Excel (seção 11 e `GUIDE.md`). Os requisitos RF01, RF05, RF06 e RF09 descrevem o produto completo; hoje valem para planilhas.
+> **Situação (v1.1):** só o **Excel** (`.xlsx` / `.xlsm`) está implementado: células, VBA, Power Query, diagnóstico, exportação, cache e saída para IA; a v1.1 trouxe a visão geral leve ao abrir, a barra lateral com marcações, o novo diálogo de exportação e a memória da interface. Word, PowerPoint, PDF e o VBA em `.docm`/`.pptm` estão especificados abaixo (RF15–RF18), mas entram depois dos complementos de Excel (seção 11 e `GUIDE.md`). Os requisitos RF01, RF05, RF06 e RF09 descrevem o produto completo; hoje valem para planilhas.
 
 O projeto nasceu como a substituição de dois scripts Python (`openpyxl` + `oletools`) por uma ferramenta única, com interface, sem depender de Python instalado na máquina.
 
@@ -44,7 +44,7 @@ O projeto nasceu como a substituição de dois scripts Python (`openpyxl` + `ole
 - Executar macros.
 - Extrair o layout visual de UserForms (controles, posições, propriedades).
 - Análise de segurança de macros (detecção de padrões suspeitos).
-- Formatos binários antigos: `.doc`, `.ppt`. `.xls` e `.xlsb` não abrem na v1.0 (suporte avaliado na v1.1, `GUIDE.md` Fase 2).
+- Formatos binários antigos: `.doc`, `.ppt`. `.xls` e `.xlsb` não abrem (suporte avaliado na v1.2, `GUIDE.md` Fase 2).
 - OCR: PDF escaneado (sem texto) só gera um aviso.
 - Reproduzir a aparência dos documentos (formatação, imagens, gráficos, layout de slides e de páginas).
 - Contagem exata de tokens de um modelo de IA (o app só estima).
@@ -100,14 +100,14 @@ O projeto nasceu como a substituição de dois scripts Python (`openpyxl` + `ole
 - Arquivos que podem ser gerados:
   - Planilhas: `{arquivo}_celulas.json`, `{arquivo}_celulas.md`, `{arquivo}_codigo_vba.md`, `{arquivo}_power_query.md`.
   - Word: `documento.md`. PowerPoint: `apresentacao.md`. PDF: `pdf.md`. Documentos com macro também geram `{arquivo}_codigo_vba.md`.
-  - Qualquer tipo: arquivo único para IA (`{arquivo}_contexto_ia.md`, ou `{arquivo}_contexto_ia_parte_N.md`).
+  - Qualquer tipo: arquivo único para IA (`{arquivo}_contexto_compilado.md`, ou `{arquivo}_contexto_compilado_parte_N.md`).
 - Nomes dentro do `.zip` seguem as Configurações; o diagnóstico separado é `{arquivo}_diagnostico.md` e o pacote, `{arquivo}_exportacao.zip`.
 - Botão para abrir a pasta de saída após exportar.
 
 ### RF07 — Avisos
 
 - Alertar quando houver fórmulas sem valor em cache (arquivo provavelmente gerado por script e nunca salvo no Excel), sugerindo abrir, salvar e fechar no Excel.
-- Alertar quando o arquivo estiver bloqueado (aberto no Excel), corrompido ou protegido por senha (hoje a senha aparece na mesma mensagem de arquivo inválido; erro próprio na v1.1).
+- Alertar quando o arquivo estiver bloqueado (aberto no Excel), corrompido ou protegido por senha (hoje a senha aparece na mesma mensagem de arquivo inválido; erro próprio na v1.2).
 - Arquivo sem extensão ou com extensão não suportada: mensagem "Formato não suportado" com o que foi recebido.
 
 ### RF08 — Configurações
@@ -163,6 +163,8 @@ O projeto nasceu como a substituição de dois scripts Python (`openpyxl` + `ole
 - Clicar numa célula da lista abre a aba Células nela (ou na tabela que a contém).
 - Só leitura e local; não altera os arquivos exportados. Listas de células mostram até 500 itens; o total aparece nos cartões.
 - Se a planilha já foi lida por completo (todas as abas, "Todas as linhas") e o resultado está no cache, o diagnóstico reaproveita as células e só abre o arquivo para nomes, abas ocultas, tabelas e tabelas dinâmicas. Com escopo parcial, outras abas ou sem cache, lê o arquivo.
+- O resultado do diagnóstico é guardado no cache e reaproveitado (aba, estimativa e exportação) enquanto o arquivo não mudar.
+- Exportar e estimar com menos abas, ou com escopo parcial, recorta a leitura completa guardada, sem reler o arquivo.
 
 ### RF15 — VBA em Word e PowerPoint
 
@@ -290,13 +292,14 @@ End Sub
 | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **MVP**    | RF01, RF03, RF04, RF06 (sem pré-visualização, todas as abas).                                                                                                                                                                                                       |
 | **v1.0**   | **Excel completo no que foi especificado:** RF02, RF05, RF07, tema escuro, configurações (RF08), nomes e modelos de saída (RF09, RF10), escopo (RF11), cache e recentes (RF12), Power Query (RF13), diagnóstico (RF14), saída para IA (RF19) e VBA avançado (RF20). |
-| **v1.1**   | Complementos de Excel (células mescladas, comentários e hiperlinks, erro de senha, `.xls`/`.xlsb`, tabelas sem cabeçalho, tabela grande sob demanda, leitura em duas fases, mapa de dependências), ajustes de UI/UX e comparar versões (RF21).                      |
-| **v1.2**   | Base multiformato e VBA em Word/PowerPoint (RF15), Word (RF16), PowerPoint (RF17) e PDF (RF18). A ordem de entrega está no `GUIDE.md`.                                                                                                                              |
+| **v1.1**   | Visão geral leve ao abrir, barra lateral com marcações, VBA sem código oculto, diálogo de exportação (Compilado/Separado, `.zip`, diagnóstico, só o que está na tela), visualização (cards compactos, quebra de linha, seções recolhíveis) e memória da interface e da janela. |
+| **v1.2**   | Complementos de Excel (células mescladas, comentários e hiperlinks, erro de senha, `.xls`/`.xlsb`, tabelas sem cabeçalho, tabela grande sob demanda, leitura em duas fases, mapa de dependências), ajustes de UI/UX e comparar versões (RF21).                      |
+| **v1.3**   | Base multiformato e VBA em Word/PowerPoint (RF15), Word (RF16), PowerPoint (RF17) e PDF (RF18). A ordem de entrega está no `GUIDE.md`.                                                                                                                              |
 | **Futuro** | Processamento em lote (pasta inteira), exportação de Word/PowerPoint/PDF dividida por seção, slide ou página, comparar versões desses formatos.                                                                                                                     |
 
 ## 12. Riscos e questões em aberto
 
-### Limitações conhecidas da v1.0 (Excel)
+### Limitações conhecidas (Excel, v1.1)
 
 - **Células mescladas:** só a célula do canto superior esquerdo tem valor; as demais saem vazias e a mesclagem não é indicada.
 - **Comentários, notas e hiperlinks** não são lidos.

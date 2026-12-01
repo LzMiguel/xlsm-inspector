@@ -196,6 +196,25 @@ mod tests {
     }
 
     #[test]
+    fn secao_extra_entra_antes_do_rodape() {
+        let (s, v) = dados();
+        for footer in ["", "RODAPE"] {
+            let tpl = OutputTemplate {
+                footer: footer.into(),
+                ..t()
+            };
+            let mut units = bundle_units("a.xlsm", &s, &v, &PowerQuery::default(), &tpl, "d");
+            add_section(&mut units, "## Extra\n", &tpl);
+            let md = units.concat();
+            let at = md.find("## Extra").unwrap();
+            assert!(md.find("## COMPONENTE: Classe1").unwrap() < at);
+            if !footer.is_empty() {
+                assert!(at < md.find(footer).unwrap());
+            }
+        }
+    }
+
+    #[test]
     fn arquivo_unico_tem_resumo_celulas_e_vba() {
         let (s, v) = dados();
         let md = bundle_markdown("a.xlsm", &s, &v, &PowerQuery::default(), &t(), "2026-01-02");

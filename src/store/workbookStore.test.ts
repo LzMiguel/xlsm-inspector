@@ -63,6 +63,16 @@ describe('workbookStore', () => {
     expect(s().closedSections).toEqual([])
   })
 
+  it('memória antiga ou incompleta mantém os padrões que faltam', async () => {
+    localStorage.setItem(
+      'ui-memory',
+      JSON.stringify({ version: 0, state: { exportPrefs: { splitOn: true } } }),
+    )
+    await useWorkbookStore.persist.rehydrate()
+    expect(s().exportPrefs).toMatchObject({ splitOn: true, format: 'compiled' })
+    s().setExportPrefs({ splitOn: false })
+  })
+
   it('marca todas as abas ao receber o resumo', () => {
     s().startLoading('C:\\x\\a.xlsm')
     expect(s().status).toBe('loading')

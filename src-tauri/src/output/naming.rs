@@ -31,7 +31,7 @@ impl Default for FileNames {
             cells_md: "{arquivo}_celulas".into(),
             vba_md: "{arquivo}_codigo_vba".into(),
             power_query: "{arquivo}_power_query".into(),
-            bundle: "{arquivo}_contexto_ia".into(),
+            bundle: "{arquivo}_contexto_compilado".into(),
             diagnostics: "{arquivo}_diagnostico".into(),
             zip: "{arquivo}_exportacao".into(),
         }

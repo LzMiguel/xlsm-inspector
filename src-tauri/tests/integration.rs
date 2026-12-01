@@ -660,13 +660,13 @@ fn arquivo_unico_para_ia() {
     let written = run(&a, "com_vba.xlsm", None);
     assert_eq!(written.len(), 1);
     let unico = fs::read_to_string(&written[0]).unwrap();
-    assert!(written[0].ends_with("com_vba_contexto_ia.md"));
+    assert!(written[0].ends_with("com_vba_contexto_compilado.md"));
     assert!(unico.contains("## Resumo") && unico.contains("## COMPONENTE:"));
 
     // limite mínimo: um bloco por parte; juntas, idênticas ao único
     let partes = run(&b, "com_vba.xlsm", Some(1));
     assert!(partes.len() > 1);
-    assert!(partes[0].ends_with("com_vba_contexto_ia_parte_1.md"));
+    assert!(partes[0].ends_with("com_vba_contexto_compilado_parte_1.md"));
     let juntas: String = partes
         .iter()
         .map(|p| fs::read_to_string(p).unwrap())
@@ -755,7 +755,7 @@ fn power_query_fixture_real() {
     .unwrap();
     let md = fs::read_to_string(dir.join("power_query_power_query.md")).unwrap();
     assert!(md.contains("## Consulta: ") && md.contains("## Conexões"));
-    let bundle = fs::read_to_string(dir.join("power_query_contexto_ia.md")).unwrap();
+    let bundle = fs::read_to_string(dir.join("power_query_contexto_compilado.md")).unwrap();
     assert!(bundle.contains("Consultas Power Query (2)"));
     fs::remove_dir_all(&dir).ok();
 }
@@ -813,4 +813,34 @@ fn zip_com_filtro_e_diagnostico() {
     assert!(read("com_vba_diagnostico.md").contains("## Diagnóstico"));
 
     fs::remove_dir_all(&out).ok();
+}
+
+#[test]
+fn zip_sem_nenhum_arquivo_nao_grava_nada() {
+    let dir = std::env::temp_dir().join(format!("xlsm_inspector_zipvazio_{}", std::process::id()));
+    fs::create_dir_all(&dir).unwrap();
+    // só Power Query, em uma planilha que não tem
+    let written = export_outputs(
+        &fx("simples.xlsx"),
+        &dir,
+        ExportTargets {
+            json: false,
+            cells_md: false,
+            vba_md: false,
+            power_query: true,
+            bundle: false,
+            diagnostics: false,
+        },
+        None,
+        &VbaOptions::default(),
+        &OutputConfig {
+            zip: true,
+            ..OutputConfig::default()
+        },
+        &mut |_| {},
+    )
+    .unwrap();
+    assert!(written.is_empty());
+    assert_eq!(fs::read_dir(&dir).unwrap().count(), 0);
+    fs::remove_dir_all(&dir).ok();
 }

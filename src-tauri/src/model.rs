@@ -172,20 +172,20 @@ impl Progress {
 }
 
 /// Célula com problema: `detail` é o erro (`#DIV/0!`) ou a fórmula com referência externa.
-#[derive(Debug, Clone, PartialEq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct CellIssue {
     pub sheet: String,
     pub cell: String,
     pub detail: String,
 }
 
-#[derive(Debug, Clone, PartialEq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct DefinedName {
     pub name: String,
     pub refers_to: String,
 }
 
-#[derive(Debug, Clone, PartialEq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct HiddenSheet {
     pub name: String,
     /// "muito oculta": só aparece no editor VBA, não no menu "Reexibir".
@@ -193,7 +193,7 @@ pub struct HiddenSheet {
 }
 
 /// Tabela ou tabela dinâmica de uma aba (`range` só nas tabelas).
-#[derive(Debug, Clone, PartialEq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct SheetObject {
     pub sheet: String,
     pub name: String,
@@ -202,7 +202,7 @@ pub struct SheetObject {
 
 /// Visão geral dos problemas e das peças da planilha (RF14). As listas de células são cortadas
 /// em `MAX_LISTED`; `*_count` tem o total real.
-#[derive(Debug, Clone, Default, PartialEq, Serialize)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 pub struct Diagnostics {
     pub errors: Vec<CellIssue>,
     pub error_count: usize,

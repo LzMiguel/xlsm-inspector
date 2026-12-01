@@ -11,16 +11,17 @@ use serde::{Deserialize, Serialize};
 
 use super::write_atomic;
 use crate::error::AppError;
-use crate::excel::cells::extract_with_scope_from_book;
+use crate::excel::cells::{apply_scope, extract_with_scope_from_book};
+use crate::excel::diagnostics;
 use crate::excel::power_query;
 use crate::excel::vba::{self, VbaOptions};
 use crate::excel::workbook::{self, inspect, io_err};
 use crate::model::{
-    ExtractScope, ExtractionResult, Progress, SheetCells, SheetInfo, Warning, WarningKind,
-    WorkbookSummary,
+    Diagnostics, ExtractScope, ExtractionResult, Progress, SheetCells, SheetInfo, Warning,
+    WarningKind, WorkbookSummary,
 };
 
-pub const CACHE_VERSION: u32 = 6; // 6: VBA sem código omitido; 5: resumo com dimensões, VBA e consultas; 4: CellValue lossless + hash FNV-1a estável (3: power_query, 2: procedures)
+pub const CACHE_VERSION: u32 = 7; // 7: diagnóstico na entrada; 6: VBA sem código omitido; 5: resumo com dimensões, VBA e consultas; 4: CellValue lossless + hash FNV-1a estável (3: power_query, 2: procedures)
 pub const MAX_ENTRIES: usize = 5;
 /// Planilhas maiores que isso não entram no cache (o JSON ficaria enorme).
 pub const MAX_FILE_BYTES: u64 = 50 * 1024 * 1024;
@@ -316,6 +317,7 @@ pub struct Entry {
     pub fingerprint: Fingerprint,
     pub summary: WorkbookSummary,
     pub extraction: Option<Extraction>,
+    pub diagnostics: Option<Diagnostics>,
 }
 
 #[derive(Serialize)]
@@ -332,6 +334,7 @@ struct EntryRef<'a> {
     fingerprint: Fingerprint,
     summary: &'a WorkbookSummary,
     extraction: Option<ExtractionRef<'a>>,
+    diagnostics: Option<&'a Diagnostics>,
 }
 
 impl Entry {
@@ -430,6 +433,7 @@ pub fn store_summary(
             fingerprint: fp,
             summary,
             extraction: None,
+            diagnostics: None,
         },
     )
 }
@@ -464,8 +468,55 @@ pub fn store_extraction(
                 options: &options,
                 result,
             }),
+            diagnostics: e.diagnostics.as_ref(),
         },
     )
+}
+
+fn store_diagnostics(
+    base: &Path,
+    path: &Path,
+    fp: Fingerprint,
+    diagnostics: &Diagnostics,
+) -> Result<(), AppError> {
+    if fingerprint(path).ok() != Some(fp) {
+        return Ok(());
+    }
+    let Some((_, e)) = read_entry(base, &path.to_string_lossy()) else {
+        return Ok(());
+    };
+    if e.fingerprint != fp {
+        return Ok(());
+    }
+    write_entry_ref(
+        base,
+        &EntryRef {
+            cache_version: e.cache_version,
+            path: &e.path,
+            fingerprint: e.fingerprint,
+            summary: &e.summary,
+            extraction: e.extraction.as_ref().map(|x| ExtractionRef {
+                options: &x.options,
+                result: &x.result,
+            }),
+            diagnostics: Some(diagnostics),
+        },
+    )
+}
+
+/// Diagnóstico calculado uma vez por versão do arquivo.
+pub fn diagnose(base: &Path, path: &Path, use_cache: bool) -> Result<Diagnostics, AppError> {
+    if !use_cache {
+        return diagnostics::diagnose(path);
+    }
+    let fp = fingerprint(path)?;
+    if let Some(d) = lookup_with_fp(base, path, fp).and_then(|e| e.diagnostics) {
+        return Ok(d);
+    }
+    let cells = cached_full_sheets(base, path);
+    let d = diagnostics::diagnose_with(path, cells.as_deref())?;
+    let _ = store_diagnostics(base, path, fp, &d); // falha de cache não impede o diagnóstico
+    Ok(d)
 }
 
 pub fn clear(base: &Path) -> Result<(), AppError> {
@@ -507,7 +558,35 @@ pub fn status(base: &Path, path: &Path) -> PathStatus {
     }
 }
 
-/// Resultado em cache gerado com estas mesmas opções (para a exportação não reler o arquivo).
+/// Atende `want` sem reler o arquivo: mesmas opções, ou um recorte (menos abas e/ou escopo
+/// parcial) de uma extração guardada. Escopo diferente só se recorta de uma leitura `Full`.
+fn derive(x: Extraction, want: &Options) -> Option<ExtractionResult> {
+    let Extraction {
+        options,
+        mut result,
+    } = x;
+    if options == *want {
+        return Some(result);
+    }
+    if options.vba != want.vba
+        || (options.scope != want.scope && options.scope != ExtractScope::Full)
+        || !want.sheets.iter().all(|s| options.sheets.contains(s))
+    {
+        return None;
+    }
+    result.sheets.retain(|s| want.sheets.contains(&s.name));
+    result
+        .warnings
+        .retain(|w| w.sheet.is_empty() || want.sheets.contains(&w.sheet));
+    if options.scope != want.scope {
+        for sheet in &mut result.sheets {
+            result.warnings.extend(apply_scope(sheet, want.scope));
+        }
+    }
+    Some(result)
+}
+
+/// Resultado do cache para estas opções (para exportar e estimar sem reler o arquivo).
 pub fn cached_result(
     base: &Path,
     path: &Path,
@@ -516,8 +595,8 @@ pub fn cached_result(
     vba: VbaOptions,
 ) -> Option<ExtractionResult> {
     let e = lookup(base, path)?;
-    e.extraction_for(&Options::new(sheets, &e.summary.sheets, scope, vba))
-        .cloned()
+    let want = Options::new(sheets, &e.summary.sheets, scope, vba);
+    derive(e.extraction?, &want)
 }
 
 /// Abas de uma extração completa em cache (todas as abas, escopo `Full`; as opções de VBA
@@ -790,6 +869,66 @@ mod tests {
     }
 
     #[test]
+    fn recorta_a_leitura_completa_sem_reler() {
+        let sheet = |name: &str| SheetCells {
+            name: name.into(),
+            cells: (1..=10)
+                .map(|r| {
+                    (
+                        format!("A{r}"),
+                        crate::model::CellContent::Plain(crate::model::CellValue::Int(r)),
+                    )
+                })
+                .collect(),
+            tables: vec![],
+            sampled: None,
+        };
+        let all = summary(Path::new("x")).sheets;
+        let full = |scope| Extraction {
+            options: Options::new(None, &all, scope, VbaOptions::default()),
+            result: ExtractionResult {
+                sheets: vec![sheet("B"), sheet("A")],
+                ..result()
+            },
+        };
+        let want = Options::new(
+            Some(&["A".into()]),
+            &all,
+            ExtractScope::Head { rows: 3 },
+            VbaOptions::default(),
+        );
+        let r = derive(full(ExtractScope::Full), &want).unwrap();
+        assert_eq!(r.sheets.len(), 1);
+        assert_eq!(
+            (r.sheets[0].name.as_str(), r.sheets[0].cells.len()),
+            ("A", 3)
+        );
+        assert_eq!(r.warnings.len(), 1);
+        // de uma leitura parcial não se recupera outro escopo
+        assert!(derive(full(ExtractScope::Head { rows: 5 }), &want).is_none());
+    }
+
+    #[test]
+    fn diagnostico_fica_na_entrada_junto_da_extracao() {
+        let t = Tmp::new("diag");
+        let p = t.file("a.xlsx", "dados");
+        put(&t, &p);
+        let fp = fingerprint(&p).unwrap();
+        let d = Diagnostics {
+            error_count: 3,
+            ..Diagnostics::default()
+        };
+        store_diagnostics(&t.0, &p, fp, &d).unwrap();
+        // gravar a extração depois não apaga o diagnóstico, e vice-versa
+        store_extraction(&t.0, &p, fp, opts(VbaOptions::default()), &result()).unwrap();
+        let e = lookup(&t.0, &p).unwrap();
+        assert!(e.extraction.is_some());
+        assert_eq!(e.diagnostics, Some(d.clone()));
+        // com o diagnóstico guardado o arquivo (que nem é um xlsx) não é aberto
+        assert_eq!(diagnose(&t.0, &p, true).unwrap(), d);
+    }
+
+    #[test]
     fn erra_quando_as_opcoes_mudam() {
         let t = Tmp::new("opts");
         let p = t.file("a.xlsx", "dados");
@@ -799,26 +938,6 @@ mod tests {
             hide_attributes: true,
         };
         assert!(cached_result(&t.0, &p, None, ExtractScope::Full, outra).is_none());
-        assert!(
-            cached_result(
-                &t.0,
-                &p,
-                None,
-                ExtractScope::Head { rows: 5 },
-                VbaOptions::default()
-            )
-            .is_none()
-        );
-        assert!(
-            cached_result(
-                &t.0,
-                &p,
-                Some(&["A".into()]),
-                ExtractScope::Full,
-                VbaOptions::default()
-            )
-            .is_none()
-        );
         // o resumo continua valendo
         assert!(lookup(&t.0, &p).is_some());
     }
