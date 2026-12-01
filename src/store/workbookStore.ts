@@ -1,4 +1,5 @@
 import { create } from 'zustand'
+import { persist } from 'zustand/middleware'
 
 import { NOTHING_HIDDEN, type Hidden, type HiddenKind } from '../components/marks'
 import type {
@@ -30,6 +31,13 @@ export interface CellFocus {
   cell: string
 }
 
+export interface ExportPrefs {
+  format: 'compiled' | 'separate'
+  splitOn: boolean
+  splitText: string
+  diagnostics: boolean
+}
+
 interface WorkbookState {
   filePath: string | null
   summary: WorkbookSummary | null
@@ -57,11 +65,16 @@ interface WorkbookState {
   /** Cards do topo reduzidos a uma faixa (conteúdo rolado). */
   compact: boolean
   wrap: boolean
+  /** Seções do Diagnóstico fechadas pelo usuário. */
+  closedSections: string[]
+  exportPrefs: ExportPrefs
   recent: RecentFile[]
   recentStatus: Record<string, PathStatus>
 
   setCompact: (compact: boolean) => void
   toggleWrap: () => void
+  setSectionOpen: (title: string, open: boolean) => void
+  setExportPrefs: (patch: Partial<ExportPrefs>) => void
   setRecent: (list: RecentFile[]) => void
   setRecentStatus: (status: Record<string, PathStatus>) => void
   loadCached: (c: CachedExtraction) => void
@@ -98,7 +111,6 @@ const initial = {
   warnings: [],
   status: 'idle' as Status,
   error: null,
-  tab: 'summary' as PreviewTab,
   selectedComponent: null,
   viewedSheet: null,
   viewedQuery: null,
@@ -114,16 +126,35 @@ const initial = {
 const pickComponent = (vba: VbaComponent[], current: string | null) =>
   vba.some((c) => c.name === current) ? current : (vba[0]?.name ?? null)
 
-export const useWorkbookStore = create<WorkbookState>((set, get) => ({
-  ...initial,
-  recent: [],
-  recentStatus: {},
-  scope: { kind: 'full' },
-  wrap: false,
+export const useWorkbookStore = create<WorkbookState>()(
+  persist(
+    (set, get) => ({
+      ...initial,
+      tab: 'summary',
+      closedSections: [],
+      exportPrefs: {
+        format: 'compiled',
+        splitOn: false,
+        splitText: '30000',
+        diagnostics: false,
+      },
+      recent: [],
+      recentStatus: {},
+      scope: { kind: 'full' },
+      wrap: false,
 
-  setCompact: (compact) => set({ compact }),
+      setCompact: (compact) => set({ compact }),
 
-  toggleWrap: () => set((s) => ({ wrap: !s.wrap })),
+      toggleWrap: () => set((s) => ({ wrap: !s.wrap })),
+
+      setSectionOpen: (title, open) =>
+        set((s) => {
+          const rest = s.closedSections.filter((t) => t !== title)
+          return { closedSections: open ? rest : [...rest, title] }
+    }),
+
+  setExportPrefs: (patch) =>
+    set((s) => ({ exportPrefs: { ...s.exportPrefs, ...patch } })),
 
   setRecent: (recent) => set({ recent }),
 
@@ -242,4 +273,17 @@ export const useWorkbookStore = create<WorkbookState>((set, get) => ({
     })),
 
   reset: () => set({ ...initial }),
-}))
+    }),
+    {
+      // Só preferências da interface; nada do conteúdo do arquivo vai para o disco.
+      name: 'ui-memory',
+      partialize: (s) => ({
+        tab: s.tab,
+        wrap: s.wrap,
+        scope: s.scope,
+        closedSections: s.closedSections,
+        exportPrefs: s.exportPrefs,
+      }),
+    },
+  ),
+)

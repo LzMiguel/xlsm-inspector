@@ -95,6 +95,7 @@ O projeto nasceu como a substituição de dois scripts Python (`openpyxl` + `ole
 - O botão **Exportar…** (ou `Ctrl+E`) abre um diálogo. Ele copia as marcações da barra lateral; mudanças no diálogo não voltam para ela.
 - **Exportar** gera Markdown; **Exportar JSON** é independente e contém só as células das planilhas marcadas. Os dois abrem a janela "Salvar como" do sistema, com o nome sugerido (`{arquivo}` + o que foi exportado); renomear é só nessa janela.
 - Formato **Compilado** (padrão): um Markdown único para IA; dividido em partes, sai em `.zip`. **Separado**: um `.zip` com um arquivo por tipo.
+- Memória da interface: guia ativa, quebra de linha, seções fechadas do Diagnóstico, escopo de linhas, formato, divisão em partes e diagnóstico da exportação são lembrados (`localStorage`); a janela volta com tamanho, posição, monitor e maximizada. Marcações não são lembradas.
 - Opções: diagnóstico do arquivo inteiro (desmarcado por padrão), exportar só a planilha, módulo ou consulta que está na tela, escopo de linhas (RF11) e modelo do Markdown (RF10, só para aquela exportação).
 - Arquivos que podem ser gerados:
   - Planilhas: `{arquivo}_celulas.json`, `{arquivo}_celulas.md`, `{arquivo}_codigo_vba.md`, `{arquivo}_power_query.md`.

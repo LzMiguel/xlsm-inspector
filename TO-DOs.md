@@ -84,10 +84,12 @@ Implementado, **falta validar** (testes e uso).
 
 ## 5. Memória da interface
 
-- [ ] Lembrar: opções de exportação, guia ativa, quebra de linha, itens colapsados e escopo de linhas.
-- [ ] Lembrar a janela: tamanho, posição, monitor e maximizada. Não reabrir minimizada.
+Implementado, **falta validar** (testes e uso).
+
+- [x] Lembrar: opções de exportação, guia ativa, quebra de linha, itens colapsados e escopo de linhas.
+- [x] Lembrar a janela: tamanho, posição, monitor e maximizada. Não reabrir minimizada.
       Plugin oficial `tauri-plugin-window-state` (dependência nova, sem rede); conferir antes de adotar.
-- [ ] As marcações da sidebar **não** são lembradas: cada arquivo abre com tudo marcado.
+- [x] As marcações da sidebar **não** são lembradas: cada arquivo abre com tudo marcado.
 
 ## 6. Depois: leitura parcial de verdade
 

@@ -39,7 +39,29 @@ const result = (names: string[]): ExtractionResult => ({
 const s = () => useWorkbookStore.getState()
 
 describe('workbookStore', () => {
-  beforeEach(() => s().reset())
+  beforeEach(() => {
+    s().reset()
+    s().setTab('summary') // a guia é lembrada entre arquivos
+  })
+
+  it('lembra só as preferências da interface, inclusive após novo arquivo', () => {
+    s().setTab('vba')
+    s().setSectionOpen('Tabelas', false)
+    s().setSummary(summary)
+    s().startLoading('outro.xlsx')
+    expect(s().tab).toBe('vba')
+    const saved = JSON.parse(localStorage.getItem('ui-memory') ?? '{}').state
+    expect(Object.keys(saved).sort()).toEqual([
+      'closedSections',
+      'exportPrefs',
+      'scope',
+      'tab',
+      'wrap',
+    ])
+    expect(saved.closedSections).toEqual(['Tabelas'])
+    s().setSectionOpen('Tabelas', true)
+    expect(s().closedSections).toEqual([])
+  })
 
   it('marca todas as abas ao receber o resumo', () => {
     s().startLoading('C:\\x\\a.xlsm')

@@ -39,11 +39,13 @@ function Section({
   empty?: boolean
   children: ReactNode
 }) {
+  const open = useWorkbookStore((s) => !s.closedSections.includes(title))
+  const setOpen = useWorkbookStore((s) => s.setSectionOpen)
   if (empty) return null
   return (
-    // shortcut: aberto/fechado vive só no DOM; guardar no store no item 5 (memória).
     <details
-      open
+      open={open}
+      onToggle={(e) => setOpen(title, e.currentTarget.open)}
       className="shrink-0"
     >
       <summary className="cursor-pointer text-sm font-semibold focus-visible:outline-2 focus-visible:outline-accent">

@@ -38,8 +38,6 @@ import { Dialog } from './ui/Dialog'
 import { Field, Input, Select } from './ui/Fields'
 import { Toast } from './ui/Toast'
 
-const DEFAULT_SPLIT = '30000'
-
 const SCREEN_LABEL: Record<ScreenItem['kind'], string> = {
   sheet: 'a planilha',
   vba: 'o módulo',
@@ -127,9 +125,8 @@ export function ExportPanel() {
 
   const [open, setOpen] = useState(false)
   const [draft, setDraft] = useState<Draft | null>(null)
-  const [format, setFormat] = useState<Choice['format']>('compiled')
-  const [splitOn, setSplitOn] = useState(false)
-  const [splitText, setSplitText] = useState(DEFAULT_SPLIT)
+  const { format, splitOn, splitText } = useWorkbookStore((s) => s.exportPrefs)
+  const setPrefs = useWorkbookStore((s) => s.setExportPrefs)
   const [exportScope, setExportScope] = useState<ExtractScope | null>(null)
   const [templateName, setTemplateName] = useState('')
   const [builtin, setBuiltin] = useState<TemplatePreset[]>([])
@@ -277,7 +274,7 @@ export function ExportPanel() {
     setDraft({
       sheets: state.selectedSheets,
       hidden: state.hidden,
-      diagnostics: false,
+      diagnostics: state.exportPrefs.diagnostics,
       screen: screenItem(state),
       onlyScreen: false,
     })
@@ -345,7 +342,10 @@ export function ExportPanel() {
           label="Incluir diagnóstico (do arquivo inteiro)"
           checked={draft.diagnostics}
           disabled={locked}
-          onChange={(diagnostics) => patch({ diagnostics })}
+          onChange={(diagnostics) => {
+            patch({ diagnostics })
+            setPrefs({ diagnostics })
+          }}
         />
 
         <fieldset
@@ -368,7 +368,7 @@ export function ExportPanel() {
                 name="export-format"
                 className="size-4 accent-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                 checked={format === value}
-                onChange={() => setFormat(value)}
+                onChange={() => setPrefs({ format: value })}
               />
               {label}
             </label>
@@ -381,7 +381,7 @@ export function ExportPanel() {
               label="Dividir em partes (grava um .zip)"
               checked={splitOn}
               disabled={busy}
-              onChange={setSplitOn}
+              onChange={(on) => setPrefs({ splitOn: on })}
             />
             {splitOn && (
               <Field label="Tokens por parte (aproximado)">
@@ -392,7 +392,9 @@ export function ExportPanel() {
                   className="py-1 font-mono text-xs"
                   disabled={busy}
                   value={splitText}
-                  onChange={(e) => setSplitText(e.currentTarget.value)}
+                  onChange={(e) =>
+                    setPrefs({ splitText: e.currentTarget.value })
+                  }
                 />
               </Field>
             )}

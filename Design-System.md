@@ -202,7 +202,7 @@ Escala base de **4px**.
 
 - Grade de cartões (`--surface-muted`, `radius-md`) com a contagem em `text-lg` e o rótulo em `text-xs`; contagem em `--danger` quando há erros ou referências externas.
 - Abaixo, uma seção por categoria (`text-sm` semibold) com lista em linhas divididas por `--border`. Células são botões `--accent` sublinhados (`Aba!A1`) que abrem a aba Células. "muito oculta" usa `Badge` `warning`. Ícone da aba: `Stethoscope`.
-- Cada seção é um `<details>` que abre e fecha pelo título; começam abertas.
+- Cada seção é um `<details>` que abre e fecha pelo título; começam abertas, e as fechadas são lembradas.
 
 ### Power Query (`PowerQueryView`)
 

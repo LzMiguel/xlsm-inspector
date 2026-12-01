@@ -118,6 +118,8 @@ xlsm-inspector/
 └── AGENTS.md
 ```
 
+Memória da interface: `workbookStore` usa `persist` (chave `ui-memory`, só preferências, nunca conteúdo do arquivo). A janela é lembrada pelo `tauri-plugin-window-state` (tamanho, posição, maximizada), sem permissão no frontend.
+
 **Regra:** `excel/`, `output/` e `store/` não conhecem o Tauri. Recebem caminhos/dados e devolvem `Result`. Isso permite testá-los com `cargo test` e reaproveitá-los numa CLI no futuro.
 
 ## 4. Modelo de dados (Rust)
