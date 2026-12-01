@@ -2,6 +2,8 @@
 
 Melhorias mapeadas de forma manual, a fazer **antes** de seguir com o `GUIDE.md`.
 
+**Encerrado:** itens 0 a 5 entregues na versão 1.1.0; item 6 descartado.
+
 Mapeamento fechado. Item marcado com **(proposta)** ainda pode ser ajustado.
 
 ## 0. Carregamento e resumo
@@ -76,7 +78,7 @@ Implementado e validado.
 
 ## 4. Visualização
 
-Implementado, **falta validar** (testes e uso).
+Implementado e validado.
 
 - [x] Compactar os cards do topo (arquivo e "Ler arquivo") ao rolar o conteúdo.
 - [x] Opção de quebra de linha nas previews de código (VBA e Power Query).
@@ -84,23 +86,18 @@ Implementado, **falta validar** (testes e uso).
 
 ## 5. Memória da interface
 
-Implementado, **falta validar** (testes e uso).
+Implementado e validado.
 
 - [x] Lembrar: opções de exportação, guia ativa, quebra de linha, itens colapsados e escopo de linhas.
 - [x] Lembrar a janela: tamanho, posição, monitor e maximizada. Não reabrir minimizada.
       Plugin oficial `tauri-plugin-window-state` (dependência nova, sem rede); conferir antes de adotar.
 - [x] As marcações da sidebar **não** são lembradas: cada arquivo abre com tudo marcado.
 
-## 6. Depois: leitura parcial de verdade
+## 6. Leitura parcial de verdade
 
-- [ ] "Primeiras linhas" e "Amostra" já existem, mas são aplicadas **depois** de ler a aba inteira:
-      reduzem a saída e a tela, não o tempo de leitura.
-- [ ] Viável com a leitura em fluxo (`next_cell_with_formula`):
-  - primeiras linhas: parar na linha N, com ganho real de tempo e memória;
-  - amostra: ainda percorre a aba toda; ganha memória, quase não ganha tempo.
-- Limite: tabelas do Excel usam `table_by_name_ref`, que lê a aba inteira. Seria preciso montar
-  as tabelas a partir das células já lidas.
-- Substitui a Decisão 5 do `GUIDE.md` quando for feito.
+**Descartado.** O ganho não compensa: abrir o arquivo já carrega todos os textos e estilos, e parar cedo
+exigiria ler as tabelas direto do XML e perderia o total de linhas. "Primeiras linhas" e "Amostra"
+continuam como estão (reduzem saída e tela, não o tempo de leitura).
 
 ## Impacto técnico
 
